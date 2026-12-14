@@ -51,10 +51,14 @@ def audit(line: str) -> list[str]:
     for word in GRANDIOSE:
         if word in line.lower():
             problems.append(f"too grand for a tiny holiday: {word}")
-    if line.count("chair") != 2:
+    if line.lower().count("chair") != 2:
         problems.append("the chair is named twice: once honored, once thanked")
     if not line.endswith("."):
         problems.append("end with a full stop; the chair is resting")
+    if "tonight" not in line:
+        problems.append("the ritual must be doable tonight, not someday")
+    if not 20 <= len(line.split()) <= 28:
+        problems.append("a name plus one breath of celebration, no filler")
     return problems
 
 
@@ -65,6 +69,8 @@ def main() -> int:
         raise SystemExit("entry rejected: " + "; ".join(problems))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "entry.txt").write_text(line, encoding="utf-8")
+    if (OUT / "entry.txt").read_bytes() != ENTRY.read_bytes():
+        raise SystemExit("round-trip check failed: output bytes differ")
     print(f"OK: {len(line)} chars, chair officially off duty -> {OUT / 'entry.txt'}")
     return 0
 
